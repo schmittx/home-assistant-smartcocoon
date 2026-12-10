@@ -101,13 +101,14 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     coordinator = SmartCocoonDataUpdateCoordinator(
         hass=hass,
         logger=_LOGGER,
+        config_entry=config_entry,
         name=f"SmartCocoon ({data[CONF_EMAIL]})",
         update_method=async_update_data,
         update_interval=timedelta(
             seconds=options.get(CONF_SCAN_INTERVAL, ScanInterval.DEFAULT)
         ),
     )
-    await coordinator.async_refresh()
+    await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][config_entry.entry_id] = {

@@ -1,7 +1,9 @@
 {
     "config": {
         "abort": {
-            "already_configured": "The desired account is already configured"
+            "already_configured": "The desired account is already configured",
+            "reauth_successful": "Re-authentication was successful",
+            "wrong_account": "The credentials belong to a different Smart Cocoon account than the one configured"
         },
         "error": {
             "invalid_auth": "Invalid credentials",
@@ -39,6 +41,13 @@
                 },
                 "description": "Server responses can be saved to a file for debugging and development support.\n\nPolling interval and timeout can be adjusted if errors are encountered.",
                 "title": "Advanced options"
+            },
+            "reauth_confirm": {
+                "data": {
+                    "password": "Password"
+                },
+                "description": "The authorization for {email} is no longer valid. Enter the account password to re-authenticate.",
+                "title": "Re-authenticate Smart Cocoon account"
             }
         }
     },
