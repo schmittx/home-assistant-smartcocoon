@@ -3,6 +3,7 @@
 from asyncio import timeout
 from datetime import timedelta
 import logging
+from typing import override
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_EMAIL, CONF_SCAN_INTERVAL, Platform
@@ -142,6 +143,7 @@ async def async_update_listener(hass: HomeAssistant, config_entry: ConfigEntry) 
 class SmartCocoonDataUpdateCoordinator(DataUpdateCoordinator[list[SmartCocoonSystem]]):
     """Class to manage fetching data from single endpoint."""
 
+    @override
     async def _async_update_data(self) -> list[SmartCocoonSystem]:
         """Fetch the latest data from the source."""
         if self.update_method is None:
@@ -187,6 +189,7 @@ class SmartCocoonEntity(CoordinatorEntity[SmartCocoonDataUpdateCoordinator]):
         return fans.get(self.fan_id)
 
     @property
+    @override
     def available(self) -> bool:
         """Return True if entity is available."""
         return all(
@@ -197,6 +200,7 @@ class SmartCocoonEntity(CoordinatorEntity[SmartCocoonDataUpdateCoordinator]):
         )
 
     @property
+    @override
     def device_info(self) -> dr.DeviceInfo | None:
         """Return device specific attributes.
 
@@ -216,6 +220,7 @@ class SmartCocoonEntity(CoordinatorEntity[SmartCocoonDataUpdateCoordinator]):
         return None
 
     @property
+    @override
     def name(self) -> str | None:
         """Return the name of the entity."""
         name = self.fan.name if self.fan else None
@@ -224,6 +229,7 @@ class SmartCocoonEntity(CoordinatorEntity[SmartCocoonDataUpdateCoordinator]):
         return name
 
     @property
+    @override
     def unique_id(self) -> str | None:
         """Return a unique ID."""
         unique_id = self.fan.fan_id if self.fan else None

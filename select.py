@@ -1,11 +1,12 @@
 """Support for SmartCocoon select entities."""
 
 from dataclasses import dataclass
+from typing import override
 
 from homeassistant.components.select import SelectEntity, SelectEntityDescription
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SmartCocoonEntity
@@ -67,6 +68,7 @@ class SmartCocoonSelectEntity(SelectEntity, SmartCocoonEntity):
     entity_description: SmartCocoonSelectEntityDescription
 
     @property
+    @override
     def options(self) -> list[str]:
         """Return a set of selectable options."""
         if self.entity_description.options_key:
@@ -74,10 +76,12 @@ class SmartCocoonSelectEntity(SelectEntity, SmartCocoonEntity):
         return []
 
     @property
+    @override
     def current_option(self) -> str | None:
         """Return the selected entity option to represent the entity state."""
         return getattr(self.fan, self.entity_description.key)
 
+    @override
     async def async_select_option(self, option: str) -> None:
         """Change the selected option."""
         if self.fan:

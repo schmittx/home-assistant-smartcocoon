@@ -2,7 +2,7 @@
 
 import logging
 from types import MappingProxyType
-from typing import Any
+from typing import Any, override
 
 import probatio
 
@@ -49,7 +49,6 @@ class SmartCocoonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     MINOR_VERSION = 0
-    CONNECTION_CLASS = config_entries.CONN_CLASS_CLOUD_POLL
 
     def __init__(self) -> None:
         """Initialize."""
@@ -63,6 +62,7 @@ class SmartCocoonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Return the config title."""
         return self.user_input[CONF_EMAIL]
 
+    @override
     async def async_step_user(self, user_input=None):
         """Async step user."""
         errors = {}
@@ -167,10 +167,12 @@ class SmartCocoonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             for system in self.response:
                 if system.id == self.user_input[CONF_SYSTEMS][self.index]:
-                    for room in system.rooms:
-                        for fan in room.fans:
-                            if fan.name_location in user_input[CONF_FANS]:
-                                self.user_input[CONF_FANS].append(fan.id)
+                    self.user_input[CONF_FANS].extend(
+                        fan.id
+                        for room in system.rooms
+                        for fan in room.fans
+                        if fan.name_location in user_input[CONF_FANS]
+                    )
                     self.index += 1
 
         if self.index == len(self.user_input[CONF_SYSTEMS]):
@@ -253,6 +255,7 @@ class SmartCocoonConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
+    @override
     def async_get_options_flow(config_entry):
         """SmartCocoon options callback."""
         return SmartCocoonOptionsFlowHandler()
@@ -266,7 +269,7 @@ class SmartCocoonOptionsFlowHandler(config_entries.OptionsFlow):
         self.coordinator = None
         self.coordinator_data: list[SmartCocoonSystem] = []
         self.index = 0
-        self.user_input = {}
+        self.user_input: dict[str, Any] = {}
 
     @property
     def data(self) -> MappingProxyType[str, Any]:

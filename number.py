@@ -1,6 +1,7 @@
 """Support for SmartCocoon number entities."""
 
 from dataclasses import dataclass
+from typing import override
 
 from homeassistant.components.number import (
     NumberDeviceClass,
@@ -8,8 +9,8 @@ from homeassistant.components.number import (
     NumberEntityDescription,
 )
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import SmartCocoonEntity
@@ -75,10 +76,12 @@ class SmartCocoonNumberEntity(NumberEntity, SmartCocoonEntity):
     entity_description: SmartCocoonNumberEntityDescription
 
     @property
+    @override
     def native_value(self) -> float | None:
         """Return the value reported by the number."""
         return getattr(self.fan, self.entity_description.key)
 
+    @override
     async def async_set_native_value(self, value: float) -> None:
         """Set new value."""
         if self.fan:

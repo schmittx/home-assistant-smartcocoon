@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 import logging
-from typing import Any
+from typing import Any, override
 
 from homeassistant.components.fan import (
     FanEntity,
@@ -65,11 +65,13 @@ class SmartCocoonFanEntity(FanEntity, SmartCocoonEntity):
     _attr_preset_modes: list[str] | None = []
 
     @property
+    @override
     def is_on(self) -> bool | None:
         """Return True if entity is on."""
-        return self.fan and self.fan.fan_on
+        return self.fan.fan_on if self.fan else None
 
     @property
+    @override
     def preset_mode(self) -> str | None:
         """Return the current preset mode, e.g., auto, smart, interval, favorite."""
         if self.fan:
@@ -77,11 +79,13 @@ class SmartCocoonFanEntity(FanEntity, SmartCocoonEntity):
         return None
 
     @property
+    @override
     def preset_modes(self) -> list[str]:
         """List of available preset modes."""
         return [FanMode.AUTO, FanMode.ECO]
 
     @property
+    @override
     def supported_features(self) -> FanEntityFeature:
         """Flag supported features."""
         supported_features = FanEntityFeature(0)
@@ -90,6 +94,7 @@ class SmartCocoonFanEntity(FanEntity, SmartCocoonEntity):
         supported_features |= FanEntityFeature.PRESET_MODE
         return supported_features
 
+    @override
     async def async_turn_on(
         self,
         percentage: int | None = None,
@@ -101,12 +106,14 @@ class SmartCocoonFanEntity(FanEntity, SmartCocoonEntity):
             await self.fan.turn_on()
         await self.coordinator.async_request_refresh()
 
+    @override
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn the entity off."""
         if self.fan:
             await self.fan.turn_off()
             await self.coordinator.async_request_refresh()
 
+    @override
     async def async_set_preset_mode(self, preset_mode: str) -> None:
         """Set new preset mode."""
         if preset_mode not in self.preset_modes:
